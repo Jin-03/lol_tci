@@ -1,0 +1,137 @@
+"""
+TCI 활용: 게임 단위 지표
+
+  TCI(t)  분 단위 라인 기여 (선형 모델 OOF 예측, BOTTOM 은 ADC/SPT 로 정확 분해)
+     │  게임 내 평균
+  MCI     게임 단위 기여 (Match Contribution Index)
+     │  팀 승패에 대한 로지스틱 회귀  logit P(win) = Σ_pos β_pos · MCI_pos / SD_pos
+     │  (SD_pos: 포지션별 MCI 표준편차. β 는 '흔히 나는 크기의 우위 1만큼'의 효과)
+  WCI     승리 기여 지수 (Win Contribution Index)
+            WCI = β_pos · MCI / SD_pos : 승리 로그 오즈에 대한 기여.  5명 합 = 팀 로그 오즈,  P(win) = σ(Σ WCI)
+"""
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression, LogisticRegressionCV
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import GroupKFold
+
+POSITIONS = ["TOP", "JUNGLE", "MIDDLE", "ADC", "SPT"]
+
+
+def _sigmoid(x):
+    return 1.0 / (1.0 + np.exp(-x))
+
+
+# ---------------------------------------------------------------------------
+# 1. 플레이어-게임 단위 MCI
+# ---------------------------------------------------------------------------
+def player_game_table(tci):
+    """tci: (matchId, lane, side, minute, win, puuid[, puuid_ADC, puuid_SPT], y, TCI[, TCI_ADC, TCI_SPT, y_ADC, y_SPT])"""
+    frames = []
+    keys = ["matchId", "side"]
+    for lane in ["TOP", "JUNGLE", "MIDDLE"]:
+        d = tci[tci["lane"] == lane]
+        g = d.groupby(keys + ["puuid"], as_index=False).agg(
+            MCI=("TCI", "mean"), Y=("y", "mean"), win=("win", "first"), minutes=("TCI", "size"))
+        frames.append(g.assign(position=lane))
+    d = tci[tci["lane"] == "BOTTOM"]
+    for role in ("ADC", "SPT"):
+        if f"TCI_{role}" not in d.columns:
+            continue
+        g = d.groupby(keys + [f"puuid_{role}"], as_index=False).agg(
+            MCI=(f"TCI_{role}", "mean"), Y=(f"y_{role}", "mean"), win=("win", "first"),
+            minutes=(f"TCI_{role}", "size")).rename(columns={f"puuid_{role}": "puuid"})
+        frames.append(g.assign(position=role))
+    pg = pd.concat(frames, ignore_index=True)
+    pg["residual"] = pg["Y"] - pg["MCI"]          # 행동으로 설명되지 않은 성과(팀 지원·상성·운)
+    return pg
+
+
+# ---------------------------------------------------------------------------
+# 2. 승리 기여 지수 (WCI)
+# ---------------------------------------------------------------------------
+def win_contribution(pg, n_splits=5, seed=42, n_boot=1000):
+    """포지션별 MCI 로 팀 승리를 예측하는 로지스틱 회귀 (절편 없음: 격차 대칭이므로 P(blue)=1-P(red))"""
+    team = pg.pivot_table(index=["matchId", "side"], columns="position", values="MCI").reset_index()
+    team = team.dropna(subset=POSITIONS)
+    win = pg.groupby(["matchId", "side"])["win"].first()
+    team["win"] = win.loc[list(zip(team["matchId"], team["side"]))].values
+    X, y, groups = team[POSITIONS].values, team["win"].values, team["matchId"].values
+
+    # 포지션마다 MCI 의 폭이 다르므로(ADC·SPT 는 듀오 TCI 를 나눈 값) 포지션별 표준편차로 나눈 뒤 회귀한다.
+    # -> β 는 "그 포지션에서 흔히 나는 크기의 우위(MCI 1 표준편차)"가 승리 로그 오즈에 미치는 영향
+    sd = pd.Series(X.std(axis=0), index=POSITIONS)
+    Xs = X / sd.values
+
+    # L2 강도 C 는 게임 단위 교차검증으로 선택 (소표본에서의 완전분리·계수 폭주 방지)
+    k_in = max(2, min(5, len(np.unique(groups))))
+    inner = list(GroupKFold(n_splits=k_in).split(Xs, y, groups))
+    C_best = float(LogisticRegressionCV(Cs=np.logspace(-3, 2, 21), cv=inner, fit_intercept=False,
+                                        scoring="neg_log_loss", max_iter=5000).fit(Xs, y).C_[0])
+
+    def fit(Xa, ya):
+        return LogisticRegression(fit_intercept=False, C=C_best, max_iter=5000).fit(Xa, ya)
+
+    # (a) 검증: 게임 단위 5-겹 교차검증으로 승패 예측 (H2: 다섯 명 vs 한 명 vs 단순 합)
+    k = min(n_splits, len(np.unique(groups)))
+    folds = list(GroupKFold(n_splits=k).split(X, y, groups))
+
+    def cv_eval(Xa):
+        p = np.zeros(len(y))
+        for tr, te in folds:
+            p[te] = fit(Xa[tr], y[tr]).predict_proba(Xa[te])[:, 1]
+        auc = float(roc_auc_score(y, p)) if len(np.unique(y)) > 1 else np.nan
+        return p, float(((p > 0.5) == y).mean()), auc
+
+    p_oof, acc, auc = cv_eval(Xs)
+    valid = {"acc": acc, "auc": auc,
+             "logloss": float(-np.mean(y * np.log(np.clip(p_oof, 1e-9, 1)) + (1 - y) * np.log(np.clip(1 - p_oof, 1e-9, 1)))),
+             "n_team_games": int(len(y)), "C": C_best}
+    _, a, u = cv_eval(X.sum(axis=1, keepdims=True))
+    valid["equal_sum"] = {"acc": a, "auc": u}
+    valid["single"] = {}
+    for j, pos in enumerate(POSITIONS):
+        _, a, u = cv_eval(X[:, [j]])
+        valid["single"][pos] = {"acc": a, "auc": u}
+
+    # 서포터 계수 해석용: 포지션 간 MCI 상관, SPT 혼자 / ADC 를 뺀 모델에서의 SPT 계수
+    valid["mci_corr"] = pd.DataFrame(Xs, columns=POSITIONS).corr().to_dict()
+    j_spt, j_adc = POSITIONS.index("SPT"), POSITIONS.index("ADC")
+    no_adc = [j for j in range(len(POSITIONS)) if j != j_adc]
+    valid["spt_check"] = {
+        "beta_spt_alone": float(fit(Xs[:, [j_spt]], y).coef_[0][0]),
+        "beta_top_alone": float(fit(Xs[:, [POSITIONS.index("TOP")]], y).coef_[0][0]),
+        "beta_spt_without_adc": float(fit(Xs[:, no_adc], y).coef_[0][no_adc.index(j_spt)]),
+    }
+
+    # (b) 계수와 게임 단위 부트스트랩 95% CI
+    model = fit(Xs, y)
+    beta = pd.Series(model.coef_[0], index=POSITIONS)
+    rng = np.random.default_rng(seed)
+    idx_by_game = team.groupby("matchId").indices
+    games = list(idx_by_game)
+    boots = []
+    for _ in range(n_boot):
+        idx = np.concatenate([idx_by_game[g] for g in rng.choice(games, len(games), replace=True)])
+        if len(np.unique(y[idx])) > 1:
+            boots.append(fit(Xs[idx], y[idx]).coef_[0])
+    boots = np.array(boots)
+    beta_tab = pd.DataFrame({"beta": beta, "ci_low": np.percentile(boots, 2.5, axis=0),
+                             "ci_high": np.percentile(boots, 97.5, axis=0),
+                             "odds_ratio": np.exp(beta), "mci_sd": sd})
+    # 포지션 쌍별 계수 차이의 부트스트랩 95% CI (신뢰구간이 겹쳐도 차이가 있는지 직접 확인)
+    diffs = []
+    for a in range(len(POSITIONS)):
+        for b in range(a + 1, len(POSITIONS)):
+            d = boots[:, a] - boots[:, b]
+            diffs.append({"pos_a": POSITIONS[a], "pos_b": POSITIONS[b], "diff": float(beta.iloc[a] - beta.iloc[b]),
+                          "ci_low": float(np.percentile(d, 2.5)), "ci_high": float(np.percentile(d, 97.5))})
+    valid["beta_differences"] = diffs
+
+    # (c) 선수-게임별 승리 기여:  WCI = β_pos · MCI / SD_pos
+    eta = pd.Series(Xs @ beta.values, index=pd.MultiIndex.from_frame(team[["matchId", "side"]]))
+    pg = pg.copy()
+    pg["eta"] = eta.loc[list(zip(pg["matchId"], pg["side"]))].values
+    pg["WCI"] = pg["position"].map(beta) * pg["MCI"] / pg["position"].map(sd)
+    pg["P_win"] = _sigmoid(pg["eta"])
+    return pg, beta_tab, valid

@@ -1,0 +1,33 @@
+# ── 원본 데이터 (용량·라이선스 문제로 저장소에 포함하지 않음) ──
+match_data/
+*.7z
+*.json.gz
+match_data/puuid_challengers.txt
+
+# ── 실습·샘플 코드와 예시 데이터 (분석 재현에 불필요) ──
+practice/
+
+# ── 중간 산출물 ──
+processed/
+eda/_cache_*.pkl
+data_check_report.txt
+
+# ── 대용량 결과 파일 (run_pipeline.py로 재생성 가능) ──
+results/*.csv.gz
+results/player_game_contribution.csv
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# ── 가상환경 ──
+.venv/
+venv/
+env/
+
+# ── IDE / OS ──
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

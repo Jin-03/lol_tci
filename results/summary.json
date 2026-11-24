@@ -1,0 +1,195 @@
+{
+  "mode": "timeline",
+  "n_games": 36666,
+  "n_rows": 6824056,
+  "targets": {
+    "TOP": "gold",
+    "JUNGLE": "gold",
+    "MIDDLE": "gold",
+    "BOTTOM": "gold"
+  },
+  "lanes": {
+    "TOP": {
+      "target": "gold",
+      "features": [
+        "kills",
+        "deaths",
+        "soloKills",
+        "cs",
+        "xp",
+        "dmgToChamps",
+        "dmgTaken",
+        "turretPlates",
+        "towerTakedowns",
+        "heraldTakedowns",
+        "grubTakedowns"
+      ],
+      "final_model": "Linear",
+      "n": 1706014,
+      "R2_in_sample": 0.9262749544475698,
+      "ridge_alpha": 31.622776601683793,
+      "sign_agreement": 1.0,
+      "rank_corr": 1.0,
+      "vif_max": 3.3727577187819993,
+      "vif_dropped": [],
+      "RMSE": 0.2716373486746388,
+      "MSE": 0.07378684919498728,
+      "MAE": 0.20614011992709322,
+      "R2": 0.9262131508050128,
+      "acc_sign": 0.9531077993792948,
+      "acc_win": 0.5853738597690289,
+      "leak_warning": [],
+      "bottom_decomposition_max_error": null,
+      "coef_fold_std_max": 0.002467456244571079
+    },
+    "JUNGLE": {
+      "target": "gold",
+      "features": [
+        "kills",
+        "deaths",
+        "assists",
+        "jungleCs",
+        "xp",
+        "dmgToChamps",
+        "killPart",
+        "dragonTakedowns",
+        "heraldTakedowns",
+        "grubTakedowns",
+        "baronTakedowns",
+        "wardsPlaced",
+        "wardsKilled",
+        "ccTime"
+      ],
+      "final_model": "Linear",
+      "n": 1706014,
+      "R2_in_sample": 0.9091125022134401,
+      "ridge_alpha": 177.82794100389228,
+      "sign_agreement": 1.0,
+      "rank_corr": 1.0,
+      "vif_max": 4.788803372116034,
+      "vif_dropped": [],
+      "RMSE": 0.30153849752539696,
+      "MSE": 0.09092546548987385,
+      "MAE": 0.2308800974197734,
+      "R2": 0.9090745345101261,
+      "acc_sign": 0.938891337818068,
+      "acc_win": 0.6253852547517195,
+      "leak_warning": [],
+      "bottom_decomposition_max_error": null,
+      "coef_fold_std_max": 0.0016256555767089683
+    },
+    "MIDDLE": {
+      "target": "gold",
+      "features": [
+        "kills",
+        "deaths",
+        "assists",
+        "soloKills",
+        "cs",
+        "xp",
+        "dmgToChamps",
+        "dmgTaken",
+        "killPart",
+        "ccTime",
+        "dragonTakedowns"
+      ],
+      "final_model": "Linear",
+      "n": 1706014,
+      "R2_in_sample": 0.8844163234445543,
+      "ridge_alpha": 31.622776601683793,
+      "sign_agreement": 1.0,
+      "rank_corr": 1.0,
+      "vif_max": 3.1977983780363677,
+      "vif_dropped": [],
+      "RMSE": 0.34004354526927016,
+      "MSE": 0.11562961267929417,
+      "MAE": 0.25803335486439555,
+      "R2": 0.8843703873207058,
+      "acc_sign": 0.9268332318212295,
+      "acc_win": 0.5909212937291253,
+      "leak_warning": [],
+      "bottom_decomposition_max_error": null,
+      "coef_fold_std_max": 0.001685231534690501
+    },
+    "BOTTOM": {
+      "target": "gold",
+      "features": [
+        "kills",
+        "deaths",
+        "assists",
+        "soloKills",
+        "cs",
+        "xp",
+        "dmgToChamps",
+        "dmgTaken",
+        "ccTime",
+        "wardsPlaced",
+        "wardsKilled",
+        "turretPlates",
+        "dragonTakedowns"
+      ],
+      "final_model": "Linear",
+      "n": 1706014,
+      "R2_in_sample": 0.9102223380767914,
+      "ridge_alpha": 31.622776601683793,
+      "sign_agreement": 1.0,
+      "rank_corr": 1.0,
+      "vif_max": 5.275909561454574,
+      "vif_dropped": [],
+      "RMSE": 0.29968086890191603,
+      "MSE": 0.08980862318580739,
+      "MAE": 0.23171557280081084,
+      "R2": 0.9101913768141926,
+      "acc_sign": 0.9407532764885385,
+      "acc_win": 0.6193266878231949,
+      "leak_warning": [],
+      "bottom_decomposition_max_error": 1.7763568394002505e-15,
+      "coef_fold_std_max": 0.0013959411349066331
+    }
+  },
+  "wci_validation": {
+    "acc": 0.7905689194348988,
+    "auc": 0.8718425925829227,
+    "logloss": 0.4483648701080534,
+    "n_team_games": 73332,
+    "C": 3.1622776601683795,
+    "equal_sum": {
+      "acc": 0.7850597283586974,
+      "auc": 0.8666719967943719
+    },
+    "single": {
+      "TOP": {
+        "acc": 0.6069928544155349,
+        "auc": 0.6494864402839486
+      },
+      "JUNGLE": {
+        "acc": 0.6588937980690558,
+        "auc": 0.7181614582784295
+      },
+      "MIDDLE": {
+        "acc": 0.6153384606992854,
+        "auc": 0.6617993104999523
+      },
+      "ADC": {
+        "acc": 0.6281296023564065,
+        "auc": 0.6782582900772398
+      },
+      "SPT": {
+        "acc": 0.6125565919380352,
+        "auc": 0.6523974897756951
+      }
+    },
+    "spt_check": {
+      "beta_spt_alone": 0.5619988971418803,
+      "beta_top_alone": 0.5646465125272274,
+      "beta_spt_without_adc": 0.5945548903470206
+    }
+  },
+  "wci_beta": {
+    "TOP": 0.9816733477318652,
+    "JUNGLE": 1.035178355138847,
+    "MIDDLE": 0.8388880055517427,
+    "ADC": 1.0861798117769879,
+    "SPT": 0.29372168747899685
+  }
+}
