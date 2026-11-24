@@ -414,7 +414,7 @@ lol_project/
 ├── data_process_tci.py         # 2) 타겟·피처만 추출 → processed/
 ├── run_pipeline.py             # 3) 전체 분석 → results/
 ├── requirements.txt
-├── CLAUDE.md                   # Claude Code 작업 규칙 (문서 수정 시 LaTeX 깨짐 방지)
+├── CLAUDE.md                   # Claude Code 작업 규칙과 보고서 결정 사항
 ├── src/tci/                    # 분석 모듈
 ├── eda/                        # EDA 보고서(EDA.md)와 그림 7종
 ├── processed/                  # data_process_tci.py 출력 (실행 시 생성)
