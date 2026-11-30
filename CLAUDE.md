@@ -80,6 +80,7 @@ Python 일반 문자열 안에 수식을 넣어 파일을 고치면, 백슬래�
 - 2026-11-30 보고서 검토 반영(`e955add`): Q1에 0.05 이상 계수 차이(데스·솔로킬·피해량) 설명 추가, 드래곤 관여 기준 명시, 문구 정정, 1.2절에 TCI·MCI·WCI 설명 문단 추가. 4.2절 수치(WCI 부호·승패 불일치 비율, 표 4-3 예시 게임)는 `summary.json`의 `wci_sign_mismatch`, `wci_example`에 저장된다. EDA의 "H1" 표기는 "Q1"로 고쳤다.
 - 2026-11-30 4.3절 추가: 챌린저 대 비챌린저 맞대결(표 4-4)로 지표 타당성 점검. 결과는 `results/challenger_comparison.csv`와 `summary.json`의 `challenger_comparison`에 저장된다. 5.1절 결론에도 한 문장 반영.
 - 모든 변경은 GitHub(https://github.com/Jin-03/lol_tci, `main`)에 올렸다. 최신 커밋은 `git log origin/main`으로 확인한다.
-- git 사용자 정보가 저장소 설정에 없다. 커밋할 때 `git config user.name`이 비어 있으면 이전 커밋과 같은 작성자를 `-c user.name=... -c user.email=...`로 지정하거나 사용자에게 설정을 요청한다.
+- git 사용자 정보는 이 저장소(`.git/config`)에만 설정되어 있다(2026-11-30 재설정). 공용 컴퓨터이므로 `--global`로 설정하지 않는다. 설정이 비어 있으면 사용자에게 알리고 다시 설정을 요청한다.
+- 공용 컴퓨터라 GitHub 로그인 토큰이 Windows 자격 증명 관리자(Git Credential Manager)에 남는다. 작업을 마칠 때 사용자가 원하면 `git credential reject`로 지운다.
 - 남은 작업 없음. GitHub에서 수식·그림이 깨져 보이면 수정한다.
 - 수정 요청이 오면 README.md를 다시 읽고 시작하며, 커밋과 push는 사용자가 요청할 때만 한다.
