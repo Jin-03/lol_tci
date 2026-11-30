@@ -24,6 +24,8 @@ from tci.models import drop_high_vif, metrics, oof_fit, ols_fit, ridge_robustnes
 from tci.skill import player_game_table, win_contribution  # noqa: E402
 from tci.targets import evaluate_targets, make_target, select_targets, zscore_by_minute  # noqa: E402
 
+EXAMPLE_MATCH = "KR_7475078616"  # 표 4-3 승리 기여 분해 예시 게임
+
 
 def event_gold_effect(raw, lane, coef, minutes=(10, 15, 20)):
     """계수를 원래 골드 단위로 환산: 이벤트 1회가 골드 격차를 몇 골드 바꾸는가 (다른 피처는 고정).
@@ -181,7 +183,23 @@ def main():
     pd.DataFrame(valid.pop("beta_differences")).to_csv(out("wci_beta_differences.csv"), index=False)
     print("[5] WCI 로지스틱 계수\n", beta.round(3).to_string(), "\n    검증:", valid)
 
-    summary.update({"wci_validation": valid, "wci_beta": beta["beta"].to_dict()})
+    # 4.2절 본문 수치: 승패와 WCI 부호가 엇갈리는 비율, 표 4-3 예시 게임
+    win, lose = pg[pg["win"] == 1], pg[pg["win"] == 0]
+    wci_sign = {"win_negative_share": float((win["WCI"] < 0).mean()),
+                "lose_positive_share": float((lose["WCI"] > 0).mean())}
+    ex = pg[(pg["matchId"] == EXAMPLE_MATCH) & (pg["side"] == "blue")]
+    example = None
+    if len(ex):
+        rest = ex.loc[ex["position"] != "MIDDLE", "WCI"].sum()
+        example = {"matchId": EXAMPLE_MATCH, "side": "blue", "minutes": int(ex["minutes"].iloc[0]),
+                   "win": int(ex["win"].iloc[0]),
+                   "players": ex.set_index("position")[["MCI", "WCI"]].to_dict("index"),
+                   "wci_sum": float(ex["WCI"].sum()), "p_win": float(ex["P_win"].iloc[0]),
+                   "wci_sum_without_middle": float(rest),
+                   "p_win_without_middle": float(1 / (1 + np.exp(-rest)))}
+
+    summary.update({"wci_validation": valid, "wci_beta": beta["beta"].to_dict(),
+                    "wci_sign_mismatch": wci_sign, "wci_example": example})
     with open(out("summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2, default=float)
     print(f"[완료] {time.time() - t0:.1f}s → {args.out}/")

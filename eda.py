@@ -769,7 +769,7 @@ def findings(K):
         tops = "; ".join(f"{l} " + ", ".join(f"{k}({K['gold_corr'][l][k]:+.2f})" for k in K["gold_corr_top"][l].index)
                          for l in C.LANES)
         f.append(f"**라인별로 골드와 함께 움직이는 행동**: {SPARSE_MINUTE}분 시점 골드 격차와 상관이 가장 큰 피처 3개는 "
-                 f"{tops}이다. 상위 피처의 구성과 크기가 라인마다 다르다는 점은 라인별 모델(H1)의 출발점이 된다. "
+                 f"{tops}이다. 상위 피처의 구성과 크기가 라인마다 다르다는 점은 라인별 모델(Q1)의 출발점이 된다. "
                  "다만 상관은 다른 피처를 통제하지 않은 값이므로, 행동별 기여는 3장의 회귀 계수로 판단한다.")
     return f
 
