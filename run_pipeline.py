@@ -96,6 +96,15 @@ def main():
 
     summary = {"mode": args.mode, "n_games": int(df["matchId"].nunique()), "n_rows": int(len(df)),
                "targets": chosen, "lanes": {}}
+    if use_tl:
+        # 1.1절: 분석 시점 수 (한 라인·한 진영 기준이면 게임 × 시점 하나당 한 행)
+        per_game = df[(df["lane"] == C.LANES[0]) & (df["side"] == "blue")].groupby("matchId")["minute"].size()
+        summary["time_points"] = {"minute_min": int(df["minute"].min()), "minute_max": int(df["minute"].max()),
+                                  "n_minutes": int(df["minute"].nunique()),
+                                  "n_game_minutes": int(per_game.sum()),
+                                  "per_game_mean": float(per_game.mean()), "per_game_median": float(per_game.median()),
+                                  "per_game_min": int(per_game.min()), "per_game_max": int(per_game.max()),
+                                  "rows_per_lane": int((df["lane"] == C.LANES[0]).sum())}
     tci_parts = []
     gold_rows = []
 

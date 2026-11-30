@@ -150,6 +150,17 @@
       "coef_fold_std_max": 0.007434313181401198
     }
   },
+  "time_points": {
+    "minute_min": 5,
+    "minute_max": 39,
+    "n_minutes": 35,
+    "n_game_minutes": 853007,
+    "per_game_mean": 23.26425025909562,
+    "per_game_median": 23.0,
+    "per_game_min": 16,
+    "per_game_max": 35,
+    "rows_per_lane": 1706014
+  },
   "wci_validation": {
     "acc": 0.7957781050564555,
     "auc": 0.8758555402425028,

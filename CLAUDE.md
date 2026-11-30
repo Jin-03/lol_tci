@@ -88,7 +88,7 @@ Python 일반 문자열 안에 수식을 넣어 파일을 고치면, 백슬래�
 - 2026-11-30 4.3절 추가: 챌린저 대 비챌린저 맞대결(표 4-4)로 지표 타당성 점검. 결과는 `results/challenger_comparison.csv`와 `summary.json`의 `challenger_comparison`에 저장된다. 5.1절 결론에도 한 문장 반영.
 - 2026-11-30 피처 구성 변경(위 "피처" 참고): `config.py`·`data_process_tci.py` 수정, `run_pipeline.py`·`eda.py` 재실행, README 2\~5장 수치와 2.2절(공통·라인별 피처 설명), 3.2절(계수 해석) 갱신.
 - 2026-11-30 ccTime 제외와 어시스트 공통 피처화(README 2.2절 근거는 도메인 지식만), BOTTOM 킬 관여율 제외 근거와 포탑 방패 절반 배분 이유 추가. 4장에 MCI 평균의 이유, WCI 합의 승리 확률 환산표, MCI +0.5의 포지션별 WCI 예시 추가(`summary.json`의 `wci_prob_table`, `wci_mci_example`). 표 4-3 제목의 "27분"은 게임 길이가 아니라 분석 시점 수였으므로 시점 범위(`wci_example.minute_range`, 5\~31분)로 고쳤다.
-- 분석 시점: 게임이 mm분 ss초에 끝나면 5분부터 mm분까지 쓴다(종료 프레임 제외).
+- 분석 시점: 게임이 mm분 ss초에 끝나면 5분부터 mm분까지 쓴다(종료 프레임 제외). 실제 시점은 5\~39분(35가지)이므로 README에서는 "5\~40분"이 아니라 "5\~39분"으로 쓴다(게임 길이 "20\~40분"은 그대로). 시점 수는 `summary.json`의 `time_points`에 저장된다(게임-시점 853,007개, 게임당 16\~35개).
 - 모든 변경은 GitHub(https://github.com/Jin-03/lol_tci, `main`)에 올렸다. 최신 커밋은 `git log origin/main`으로 확인한다.
 - git 사용자 정보는 이 저장소(`.git/config`)에만 설정되어 있다(2026-11-30 재설정). 공용 컴퓨터이므로 `--global`로 설정하지 않는다. 설정이 비어 있으면 사용자에게 알리고 다시 설정을 요청한다.
 - 공용 컴퓨터라 GitHub 로그인 토큰이 Windows 자격 증명 관리자(Git Credential Manager)에 남는다. 작업을 마칠 때 사용자가 원하면 `git credential reject`로 지운다.
