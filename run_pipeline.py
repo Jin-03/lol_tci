@@ -191,12 +191,20 @@ def main():
     example = None
     if len(ex):
         rest = ex.loc[ex["position"] != "MIDDLE", "WCI"].sum()
+        ex_min = tci.loc[tci["matchId"] == EXAMPLE_MATCH, "minute"]
         example = {"matchId": EXAMPLE_MATCH, "side": "blue", "minutes": int(ex["minutes"].iloc[0]),
+                   "minute_range": [int(ex_min.min()), int(ex_min.max())],
                    "win": int(ex["win"].iloc[0]),
                    "players": ex.set_index("position")[["MCI", "WCI"]].to_dict("index"),
                    "wci_sum": float(ex["WCI"].sum()), "p_win": float(ex["P_win"].iloc[0]),
                    "wci_sum_without_middle": float(rest),
                    "p_win_without_middle": float(1 / (1 + np.exp(-rest)))}
+
+    # 4.2절 본문: 같은 MCI(+0.5)가 포지션별로 어떤 WCI 가 되는지, WCI 합 -> 팀 승리 확률 환산표
+    mci_ex = 0.5
+    wci_mci_example = {"mci": mci_ex,
+                       "wci": {p: float(beta.at[p, "beta"] * mci_ex / beta.at[p, "mci_sd"]) for p in beta.index}}
+    wci_prob_table = {str(k): float(1 / (1 + np.exp(-k))) for k in (-2, -1, 0, 1, 2)}
 
     # 4.4절: 챌린저 대 비챌린저 맞대결 (지표 타당성 점검)
     chall = find_challengers(args.data_dir, args.challengers)
@@ -209,6 +217,7 @@ def main():
 
     summary.update({"wci_validation": valid, "wci_beta": beta["beta"].to_dict(),
                     "wci_sign_mismatch": wci_sign, "wci_example": example,
+                    "wci_mci_example": wci_mci_example, "wci_prob_table": wci_prob_table,
                     "challenger_comparison": chall_cmp})
     with open(out("summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2, default=float)

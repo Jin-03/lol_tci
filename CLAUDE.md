@@ -67,8 +67,10 @@ Python 일반 문자열 안에 수식을 넣어 파일을 고치면, 백슬래�
 **피처**
 - 협곡의 전령(heraldTakedowns)과 공허 유충(grubTakedowns)은 따로 센다.
 - 와드는 시야 와드 4종(와드 토템, 시야 와드, 제어 와드, 망원형 개조)만 센다.
-- 라인별 피처 수: TOP 13, JUNGLE 15, MIDDLE 13, BOTTOM 14개.
-- 공통 피처: kills, deaths, xp, dmgToChamps, towerTakedowns (+ 성장 축 cs, 정글은 jungleCs). 나머지는 역할(1:1 라인전, 팀 교전 관여, 시야, 라인 압박, 오브젝트 위치)로 고른다.
+- 라인별 피처 수: TOP 13, JUNGLE 14, MIDDLE 12, BOTTOM 13개.
+- ccTime(군중제어 시간)은 모든 라인에서 제외한다. timeline의 `timeEnemySpentControlled`는 match의 `totalTimeCCDealt`(미니언·몬스터 포함, 둔화 포함)와 같아 교전 기여로 해석할 수 없다(예: 애쉬는 미니언을 칠 때도 둔화로 값이 쌓임). 챔피언 대상 값(`timeCCingOthers`)은 분 단위로 없다. 근거는 README 2.2절 "군중제어 시간 제외"에 적었다. README에는 애쉬 사례를 수치 없이 서술한다(수치는 `run_pipeline.py`가 계산하지 않으므로).
+- 공통 피처: kills, deaths, assists, xp, dmgToChamps, towerTakedowns (+ 성장 축 cs, 정글은 jungleCs). 나머지는 역할(1:1 라인전, 라인 밖 교전 합류, 시야, 오브젝트 위치)로 고른다.
+- README의 피처 선택 근거는 도메인 지식으로만 쓴다. 아래 계수 0.05 실험은 피처를 정할 때 참고한 내부 기록이며 README에는 넣지 않는다.
 - 2026-11-30 피처 추가: 다른 라인에 넣었을 때 계수 0.05 이상이었던 TOP assists·killPart, MIDDLE turretPlates, JUNGLE·MIDDLE·BOTTOM towerTakedowns. 합집합 19개로 통일하는 안은 데스·피해량 계수가 흐려지고 Q3의 TOP–JUNGLE 차이가 유의하지 않게 되어 채택하지 않았다. BOTTOM의 killPart는 계수 −0.008로 효과가 없어 넣지 않았다.
 - dmgTaken은 챔피언뿐 아니라 미니언·포탑·몬스터에게 받은 피해를 모두 포함한다(timeline에 출처별 값이 없음). 표 2-2에 명시되어 있다.
 
@@ -83,6 +85,8 @@ Python 일반 문자열 안에 수식을 넣어 파일을 고치면, 백슬래�
 - 2026-11-30 보고서 검토 반영(`e955add`): Q1에 0.05 이상 계수 차이(데스·솔로킬·피해량) 설명 추가, 드래곤 관여 기준 명시, 문구 정정, 1.2절에 TCI·MCI·WCI 설명 문단 추가. 4.2절 수치(WCI 부호·승패 불일치 비율, 표 4-3 예시 게임)는 `summary.json`의 `wci_sign_mismatch`, `wci_example`에 저장된다. EDA의 "H1" 표기는 "Q1"로 고쳤다.
 - 2026-11-30 4.3절 추가: 챌린저 대 비챌린저 맞대결(표 4-4)로 지표 타당성 점검. 결과는 `results/challenger_comparison.csv`와 `summary.json`의 `challenger_comparison`에 저장된다. 5.1절 결론에도 한 문장 반영.
 - 2026-11-30 피처 구성 변경(위 "피처" 참고): `config.py`·`data_process_tci.py` 수정, `run_pipeline.py`·`eda.py` 재실행, README 2\~5장 수치와 2.2절(공통·라인별 피처 설명), 3.2절(계수 해석) 갱신.
+- 2026-11-30 ccTime 제외와 어시스트 공통 피처화(README 2.2절 근거는 도메인 지식만), BOTTOM 킬 관여율 제외 근거와 포탑 방패 절반 배분 이유 추가. 4장에 MCI 평균의 이유, WCI 합의 승리 확률 환산표, MCI +0.5의 포지션별 WCI 예시 추가(`summary.json`의 `wci_prob_table`, `wci_mci_example`). 표 4-3 제목의 "27분"은 게임 길이가 아니라 분석 시점 수였으므로 시점 범위(`wci_example.minute_range`, 5\~31분)로 고쳤다.
+- 분석 시점: 게임이 mm분 ss초에 끝나면 5분부터 mm분까지 쓴다(종료 프레임 제외).
 - 모든 변경은 GitHub(https://github.com/Jin-03/lol_tci, `main`)에 올렸다. 최신 커밋은 `git log origin/main`으로 확인한다.
 - git 사용자 정보는 이 저장소(`.git/config`)에만 설정되어 있다(2026-11-30 재설정). 공용 컴퓨터이므로 `--global`로 설정하지 않는다. 설정이 비어 있으면 사용자에게 알리고 다시 설정을 요청한다.
 - 공용 컴퓨터라 GitHub 로그인 토큰이 Windows 자격 증명 관리자(Git Credential Manager)에 남는다. 작업을 마칠 때 사용자가 원하면 `git credential reject`로 지운다.

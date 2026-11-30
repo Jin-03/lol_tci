@@ -45,12 +45,12 @@ LANE_FEATURES = {
                "killPart", "turretPlates", "towerTakedowns", "heraldTakedowns", "grubTakedowns"],
     "JUNGLE": ["kills", "deaths", "assists", "jungleCs", "xp", "dmgToChamps", "killPart",
                "towerTakedowns", "dragonTakedowns", "heraldTakedowns", "grubTakedowns",
-               "baronTakedowns", "wardsPlaced", "wardsKilled", "ccTime"],
+               "baronTakedowns", "wardsPlaced", "wardsKilled"],
     "MIDDLE": ["kills", "deaths", "assists", "soloKills", "cs", "xp", "dmgToChamps",
-               "dmgTaken", "killPart", "ccTime", "turretPlates", "towerTakedowns",
+               "dmgTaken", "killPart", "turretPlates", "towerTakedowns",
                "dragonTakedowns"],
     "BOTTOM": ["kills", "deaths", "assists", "soloKills", "cs", "xp", "dmgToChamps",
-               "dmgTaken", "ccTime", "wardsPlaced", "wardsKilled", "turretPlates",
+               "dmgTaken", "wardsPlaced", "wardsKilled", "turretPlates",
                "towerTakedowns", "dragonTakedowns"],
 }
 ALL_STATS = ["gold"] + sorted({f for v in LANE_FEATURES.values() for f in v})
@@ -203,7 +203,6 @@ def get_participant_cumulative(timeline, data):
             c["xp"].append(f["xp"])
             c["cs"].append(f["minionsKilled"])
             c["jungleCs"].append(f["jungleMinionsKilled"])
-            c["ccTime"].append(f["timeEnemySpentControlled"])
             c["dmgToChamps"].append(f["damageStats"]["totalDamageDoneToChampions"])
             c["dmgTaken"].append(f["damageStats"]["totalDamageTaken"])
             for k in ["kills", "deaths", "assists", "soloKills", "wardsPlaced", "wardsKilled",
