@@ -41,16 +41,17 @@ TARGET = "goldDiffCum"
 
 # 라인별 피처 (모두 누적 격차). gold 는 타겟이므로 어느 라인에도 없다.
 LANE_FEATURES = {
-    "TOP":    ["kills", "deaths", "soloKills", "cs", "xp", "dmgToChamps", "dmgTaken",
-               "turretPlates", "towerTakedowns", "heraldTakedowns", "grubTakedowns"],
+    "TOP":    ["kills", "deaths", "assists", "soloKills", "cs", "xp", "dmgToChamps", "dmgTaken",
+               "killPart", "turretPlates", "towerTakedowns", "heraldTakedowns", "grubTakedowns"],
     "JUNGLE": ["kills", "deaths", "assists", "jungleCs", "xp", "dmgToChamps", "killPart",
-               "dragonTakedowns", "heraldTakedowns", "grubTakedowns", "baronTakedowns",
-               "wardsPlaced", "wardsKilled", "ccTime"],
+               "towerTakedowns", "dragonTakedowns", "heraldTakedowns", "grubTakedowns",
+               "baronTakedowns", "wardsPlaced", "wardsKilled", "ccTime"],
     "MIDDLE": ["kills", "deaths", "assists", "soloKills", "cs", "xp", "dmgToChamps",
-               "dmgTaken", "killPart", "ccTime", "dragonTakedowns"],
+               "dmgTaken", "killPart", "ccTime", "turretPlates", "towerTakedowns",
+               "dragonTakedowns"],
     "BOTTOM": ["kills", "deaths", "assists", "soloKills", "cs", "xp", "dmgToChamps",
                "dmgTaken", "ccTime", "wardsPlaced", "wardsKilled", "turretPlates",
-               "dragonTakedowns"],
+               "towerTakedowns", "dragonTakedowns"],
 }
 ALL_STATS = ["gold"] + sorted({f for v in LANE_FEATURES.values() for f in v})
 

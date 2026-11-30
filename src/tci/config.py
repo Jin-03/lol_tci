@@ -41,23 +41,27 @@ MAX_MINUTE = 40
 # 두 피처가 완전 공선(r = -1)이 된다 (EDA 6절).
 # 타겟 변수에 쓰인 지표는 run 시점에 자동으로 제거된다(자기 참조 방지).
 # ---------------------------------------------------------------------------
+# 공통 피처: kills, deaths, xp, dmgToChamps, towerTakedowns (+ 성장 축 cs / 정글은 jungleCs)
+# 라인별 피처는 역할(1:1 라인전, 팀 교전 지원, 시야, 라인 압박, 오브젝트 위치)에 따라 고르고,
+# 다른 라인에 넣었을 때 계수가 0.05 이상인 피처(TOP assists·killPart, MIDDLE turretPlates,
+# JUNGLE·MIDDLE·BOTTOM towerTakedowns)는 추가하였다.
 LANE_FEATURES = {
-    # 1:1 스플릿/라인전 중심, 탱커형 챔피언이 많아 피해 흡수(dmgTaken)와 포탑 압박이 핵심
-    "TOP": ["kills", "deaths", "soloKills", "cs", "xp",
-            "dmgToChamps", "dmgTaken", "turretPlates", "towerTakedowns",
+    # 1:1 스플릿/라인전 중심, 포탑 압박 + 팀 교전 합류(assists, killPart)
+    "TOP": ["kills", "deaths", "assists", "soloKills", "cs", "xp",
+            "dmgToChamps", "dmgTaken", "killPart", "turretPlates", "towerTakedowns",
             "heraldTakedowns", "grubTakedowns"],
     # 정글 동선/갱킹/오브젝트 통제/시야가 핵심, 라인 CS 대신 정글 CS
     "JUNGLE": ["kills", "deaths", "assists", "jungleCs", "xp", "dmgToChamps", "killPart",
-               "dragonTakedowns", "heraldTakedowns", "grubTakedowns", "baronTakedowns",
-               "wardsPlaced", "wardsKilled", "ccTime"],
-    # 논문(추형석, 2026)의 13개 피처 체계를 계승 + 로밍 오브젝트 관여
+               "towerTakedowns", "dragonTakedowns", "heraldTakedowns", "grubTakedowns",
+               "baronTakedowns", "wardsPlaced", "wardsKilled", "ccTime"],
+    # 라인전 + 로밍, 포탑 압박과 로밍 오브젝트 관여
     "MIDDLE": ["kills", "deaths", "assists", "soloKills", "cs",
                "xp", "dmgToChamps", "dmgTaken", "killPart", "ccTime",
-               "dragonTakedowns"],
-    # 2:2 라인전(ADC 성장 + SPT 시야/CC), 드래곤 주도권과 포탑 방패
+               "turretPlates", "towerTakedowns", "dragonTakedowns"],
+    # 2:2 라인전(ADC 성장 + SPT 시야/CC), 드래곤 주도권과 포탑 압박
     "BOTTOM": ["kills", "deaths", "assists", "soloKills", "cs",
                "xp", "dmgToChamps", "dmgTaken", "ccTime", "wardsPlaced",
-               "wardsKilled", "turretPlates", "dragonTakedowns"],
+               "wardsKilled", "turretPlates", "towerTakedowns", "dragonTakedowns"],
 }
 
 # 매치(게임 종료 시점) 데이터에서는 soloDeaths 를 직접 얻을 수 없다

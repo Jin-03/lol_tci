@@ -41,7 +41,7 @@ Python 일반 문자열 안에 수식을 넣어 파일을 고치면, 백슬래�
 
 **구성과 표현**
 - 가설 대신 "연구 질문 Q1~Q3"으로 표기하고, 결론은 "지지된다" 대신 "Q1에 대한 답"처럼 쓴다.
-  - Q1: 라인마다 골드 우위를 만드는 행동이 다른가? → 라인 간 계수 차이 0.05 이상으로 판단. 계수 안정성은 5-겹 교차검증의 계수 표준편차(최대 0.0025)로 확인.
+  - Q1: 라인마다 골드 우위를 만드는 행동이 다른가? → 라인 간 계수 차이 0.05 이상으로 판단. 계수 안정성은 5-겹 교차검증의 계수 표준편차(최대 0.0074, BOTTOM 포탑 파괴 관여)로 확인.
   - Q2: 다섯 명의 MCI로 팀 승패를 설명할 수 있는가? → 한 명의 MCI만 쓸 때보다 정확도·AUC가 높은지로 판단.
   - Q3: 같은 크기의 우위라도 포지션마다 승리에 미치는 영향이 다른가? → 포지션 간 계수 차이의 부트스트랩 95% 신뢰구간이 0을 포함하지 않는지로 판단.
 - 인용·참고문헌은 모두 제거한다. 선행연구 언급은 1.2절 첫 문장 하나만 남긴다.
@@ -67,7 +67,10 @@ Python 일반 문자열 안에 수식을 넣어 파일을 고치면, 백슬래�
 **피처**
 - 협곡의 전령(heraldTakedowns)과 공허 유충(grubTakedowns)은 따로 센다.
 - 와드는 시야 와드 4종(와드 토템, 시야 와드, 제어 와드, 망원형 개조)만 센다.
-- 라인별 피처 수: TOP 11, JUNGLE 14, MIDDLE 11, BOTTOM 13개.
+- 라인별 피처 수: TOP 13, JUNGLE 15, MIDDLE 13, BOTTOM 14개.
+- 공통 피처: kills, deaths, xp, dmgToChamps, towerTakedowns (+ 성장 축 cs, 정글은 jungleCs). 나머지는 역할(1:1 라인전, 팀 교전 관여, 시야, 라인 압박, 오브젝트 위치)로 고른다.
+- 2026-11-30 피처 추가: 다른 라인에 넣었을 때 계수 0.05 이상이었던 TOP assists·killPart, MIDDLE turretPlates, JUNGLE·MIDDLE·BOTTOM towerTakedowns. 합집합 19개로 통일하는 안은 데스·피해량 계수가 흐려지고 Q3의 TOP–JUNGLE 차이가 유의하지 않게 되어 채택하지 않았다. BOTTOM의 killPart는 계수 −0.008로 효과가 없어 넣지 않았다.
+- dmgTaken은 챔피언뿐 아니라 미니언·포탑·몬스터에게 받은 피해를 모두 포함한다(timeline에 출처별 값이 없음). 표 2-2에 명시되어 있다.
 
 **폴더**
 - 실행 스크립트 4개(`check_data.py`, `eda.py`, `data_process_tci.py`, `run_pipeline.py`)는 최상위에 둔다.
@@ -79,6 +82,7 @@ Python 일반 문자열 안에 수식을 넣어 파일을 고치면, 백슬래�
 - README 1~5장과 소스코드 절 작성 완료. 수치는 모두 `results/`와 일치한다.
 - 2026-11-30 보고서 검토 반영(`e955add`): Q1에 0.05 이상 계수 차이(데스·솔로킬·피해량) 설명 추가, 드래곤 관여 기준 명시, 문구 정정, 1.2절에 TCI·MCI·WCI 설명 문단 추가. 4.2절 수치(WCI 부호·승패 불일치 비율, 표 4-3 예시 게임)는 `summary.json`의 `wci_sign_mismatch`, `wci_example`에 저장된다. EDA의 "H1" 표기는 "Q1"로 고쳤다.
 - 2026-11-30 4.3절 추가: 챌린저 대 비챌린저 맞대결(표 4-4)로 지표 타당성 점검. 결과는 `results/challenger_comparison.csv`와 `summary.json`의 `challenger_comparison`에 저장된다. 5.1절 결론에도 한 문장 반영.
+- 2026-11-30 피처 구성 변경(위 "피처" 참고): `config.py`·`data_process_tci.py` 수정, `run_pipeline.py`·`eda.py` 재실행, README 2\~5장 수치와 2.2절(공통·라인별 피처 설명), 3.2절(계수 해석) 갱신.
 - 모든 변경은 GitHub(https://github.com/Jin-03/lol_tci, `main`)에 올렸다. 최신 커밋은 `git log origin/main`으로 확인한다.
 - git 사용자 정보는 이 저장소(`.git/config`)에만 설정되어 있다(2026-11-30 재설정). 공용 컴퓨터이므로 `--global`로 설정하지 않는다. 설정이 비어 있으면 사용자에게 알리고 다시 설정을 요청한다.
 - 공용 컴퓨터라 GitHub 로그인 토큰이 Windows 자격 증명 관리자(Git Credential Manager)에 남는다. 작업을 마칠 때 사용자가 원하면 `git credential reject`로 지운다.
