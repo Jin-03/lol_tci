@@ -29,7 +29,6 @@ EVENT_STATS = ["kills", "deaths", "assists", "soloKills", "soloDeaths", "wardsPl
                "heraldTakedowns", "grubTakedowns", "baronTakedowns"]
 BOTTOM_ROLES = ("ADC", "SPT")     # BOTTOM 행에 추가되는 개인 격차 컬럼 접두어
 LANE_TYPE = {"TOP": "TOP_LANE", "MIDDLE": "MID_LANE", "BOTTOM": "BOT_LANE", "JUNGLE": None}
-POSITIONS = ["TOP", "JUNGLE", "MIDDLE", "ADC", "SPT"]
 
 
 # ---------------------------------------------------------------------------
@@ -203,7 +202,11 @@ def extract_timeline_rows(match, timeline, challengers=None, min_minute=5, max_m
 
 
 # ---------------------------------------------------------------------------
-# 3. 매치(게임 종료 시점) 기반  - 타임라인이 없을 때 사용
+# 3. 매치(게임 종료 시점) 기반  - 타임라인이 없을 때의 예비 경로 (본 분석에서는 쓰지 않음)
+#    타임라인 경로와 정의가 다른 지표가 있다:
+#      soloKills    : 맞상대 한정이 아닌 전체 솔로킬 (challenges.soloKills)
+#      turretPlates : 라인 단위 배분이 아닌 개인 기록 (challenges.turretPlatesTaken)
+#      ccTime       : 챔피언 대상 값 (timeCCingOthers). 타임라인 ccTime 은 모든 대상 총량
 # ---------------------------------------------------------------------------
 def _participant_end_stats(p, team_kills, unit_size):
     c = p.get("challenges", {})

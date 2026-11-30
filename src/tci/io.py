@@ -5,9 +5,8 @@
       match_{i}.json  <->  timeline_{i}.json | timeline_{i}.json.gz | timeline_{i}.slim.json.gz
   예) match_data/match_0.json + match_data/timeline_0.json
       match_data/match/match_0.json + match_data/timeline/timeline_0.json  (하위 폴더로 나뉘어 있어도 됨)
-- 1,087개 파일쌍을 병렬로 읽어 피처 행으로 변환
+- 파일쌍(1,075쌍, 번호 1~1087 중 559~570 결번)을 병렬로 읽어 피처 행으로 변환
 """
-import glob
 import gzip
 import json
 import os

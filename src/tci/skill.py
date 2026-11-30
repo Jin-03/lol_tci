@@ -72,7 +72,7 @@ def win_contribution(pg, n_splits=5, seed=42, n_boot=1000):
     def fit(Xa, ya):
         return LogisticRegression(fit_intercept=False, C=C_best, max_iter=5000).fit(Xa, ya)
 
-    # (a) 검증: 게임 단위 5-겹 교차검증으로 승패 예측 (H2: 다섯 명 vs 한 명 vs 단순 합)
+    # (a) 검증: 게임 단위 5-겹 교차검증으로 승패 예측 (Q2: 다섯 명 vs 한 명 vs 단순 합)
     k = min(n_splits, len(np.unique(groups)))
     folds = list(GroupKFold(n_splits=k).split(X, y, groups))
 

@@ -12,7 +12,8 @@ LANES = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM"]
 # 그 밖의 wardType (TEEMO_MUSHROOM, UNDEFINED: 챔피언 스킬 설치물·룬으로 생긴 와드 등)은 세지 않는다.
 VISION_WARDS = ("YELLOW_TRINKET", "SIGHT_WARD", "CONTROL_WARD", "BLUE_TRINKET")
 
-# 게임/시간 필터 (논문과 동일하게 20~40분 게임, 5~40분 구간 사용)
+# 게임/시간 필터 (선행연구와 같이 20~40분 게임, 5~40분 구간 사용)
+# 게임이 mm분 ss초에 끝나면 5분 ~ mm분 행을 쓴다 (마지막 종료 프레임 제외, extract.py)
 MIN_GAME_SEC = 20 * 60
 MAX_GAME_SEC = 40 * 60
 MIN_MINUTE = 5

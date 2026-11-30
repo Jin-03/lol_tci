@@ -31,7 +31,8 @@ def event_gold_effect(raw, lane, coef, minutes=(10, 15, 20)):
     """계수를 원래 골드 단위로 환산: 이벤트 1회가 골드 격차를 몇 골드 바꾸는가 (다른 피처는 고정).
 
     z-score 계수 b_j 는 '피처 j 1σ 당 골드 σ' 이므로, 이벤트 1회 효과 = Σ (b_j / σ_j) · Δx_j · σ_gold.
-      - 킬(솔로킬 아님): kills +1, deaths(상대 데스) -1
+      - 킬(솔로킬 아님): 맞상대를 아군의 도움을 받아 잡은 킬. kills +1, deaths(상대 데스) -1
+        (킬에 따라 함께 바뀌는 assists·killPart 등은 고정한 값이다)
       - 솔로킬        : 위 + soloKills +1
       - 드래곤 관여    : dragonTakedowns +1
     σ 는 해당 라인·시점 원 격차의 RMS (z-score 정규화와 같은 방식)
@@ -206,7 +207,7 @@ def main():
                        "wci": {p: float(beta.at[p, "beta"] * mci_ex / beta.at[p, "mci_sd"]) for p in beta.index}}
     wci_prob_table = {str(k): float(1 / (1 + np.exp(-k))) for k in (-2, -1, 0, 1, 2)}
 
-    # 4.4절: 챌린저 대 비챌린저 맞대결 (지표 타당성 점검)
+    # 4.3절: 챌린저 대 비챌린저 맞대결 (Q3의 셋째 근거)
     chall = find_challengers(args.data_dir, args.challengers)
     chall_cmp = None
     if chall:
