@@ -21,7 +21,7 @@ from tci import config as C                                                   # 
 from tci.extract import BOTTOM_ROLES, RAW_STATS                               # noqa: E402
 from tci.io import DEFAULT_DATA_DIR, build_from_dir, find_challengers         # noqa: E402
 from tci.models import drop_high_vif, metrics, oof_fit, ols_fit, ridge_robustness, sign_accuracy  # noqa: E402
-from tci.skill import player_game_table, win_contribution  # noqa: E402
+from tci.skill import challenger_comparison, player_game_table, win_contribution  # noqa: E402
 from tci.targets import evaluate_targets, make_target, select_targets, zscore_by_minute  # noqa: E402
 
 EXAMPLE_MATCH = "KR_7475078616"  # 표 4-3 승리 기여 분해 예시 게임
@@ -198,8 +198,18 @@ def main():
                    "wci_sum_without_middle": float(rest),
                    "p_win_without_middle": float(1 / (1 + np.exp(-rest)))}
 
+    # 4.4절: 챌린저 대 비챌린저 맞대결 (지표 타당성 점검)
+    chall = find_challengers(args.data_dir, args.challengers)
+    chall_cmp = None
+    if chall:
+        chall_cmp = challenger_comparison(pg, chall, args.n_boot, C.RANDOM_STATE)
+        chall_cmp.to_csv(out("challenger_comparison.csv"), index=False)
+        print("[6] 챌린저 대 비챌린저 맞대결\n", chall_cmp.round(3).to_string())
+        chall_cmp = chall_cmp.set_index("position").to_dict("index")
+
     summary.update({"wci_validation": valid, "wci_beta": beta["beta"].to_dict(),
-                    "wci_sign_mismatch": wci_sign, "wci_example": example})
+                    "wci_sign_mismatch": wci_sign, "wci_example": example,
+                    "challenger_comparison": chall_cmp})
     with open(out("summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2, default=float)
     print(f"[완료] {time.time() - t0:.1f}s → {args.out}/")

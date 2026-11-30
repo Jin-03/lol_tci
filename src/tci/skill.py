@@ -135,3 +135,45 @@ def win_contribution(pg, n_splits=5, seed=42, n_boot=1000):
     pg["WCI"] = pg["position"].map(beta) * pg["MCI"] / pg["position"].map(sd)
     pg["P_win"] = _sigmoid(pg["eta"])
     return pg, beta_tab, valid
+
+
+def challenger_comparison(pg, challengers, n_boot=1000, seed=42):
+    """같은 라인에서 챌린저 1명과 비챌린저 1명이 맞붙은 경우, 챌린저 쪽의 MCI·WCI·승률.
+
+    MCI 는 맞상대 대비 지표이므로, 챌린저의 평균 MCI > 0 이면 챌린저가 맞상대보다 앞섰다는 뜻이다.
+    신뢰구간은 게임 단위 부트스트랩 (한 게임의 모든 포지션 맞대결을 함께 뽑는다).
+    """
+    ch = set(challengers)
+    d = pg.assign(ch=pg["puuid"].isin(ch))
+    n_ch = d.groupby(["matchId", "position"])["ch"].transform("sum")
+    d = d[(n_ch == 1) & d["ch"]].copy()                     # 맞대결 하나당 챌린저 쪽 한 행
+    d["ahead"] = (d["MCI"] > 0).astype(float)
+
+    games = pd.Index(d["matchId"].unique())
+    d["g"] = games.get_indexer(d["matchId"])
+    G = len(games)
+    groups = [("ALL", d)] + [(p, d[d["position"] == p]) for p in POSITIONS]
+    stats = ["MCI", "WCI", "ahead", "win"]
+
+    # 게임별 합계와 개수 -> 부트스트랩은 게임 가중치(뽑힌 횟수)로 계산
+    sums = {name: {s: np.bincount(x["g"], weights=x[s], minlength=G) for s in stats} for name, x in groups}
+    cnts = {name: np.bincount(x["g"], minlength=G).astype(float) for name, x in groups}
+    rng = np.random.default_rng(seed)
+    boot = {name: {s: np.empty(n_boot) for s in stats} for name, _ in groups}
+    for b in range(n_boot):
+        w = np.bincount(rng.integers(0, G, G), minlength=G)
+        for name, _ in groups:
+            n = w @ cnts[name]
+            for s in stats:
+                boot[name][s][b] = (w @ sums[name][s]) / n
+
+    rows = []
+    for name, x in groups:
+        r = {"position": name, "n_matchups": len(x), "n_challengers": x["puuid"].nunique()}
+        for s in stats:
+            lo, hi = np.percentile(boot[name][s], [2.5, 97.5])
+            r.update({s: x[s].mean(), f"{s}_ci_low": lo, f"{s}_ci_high": hi})
+        rows.append(r)
+    return pd.DataFrame(rows).rename(columns={"ahead": "ahead_share", "ahead_ci_low": "ahead_share_ci_low",
+                                              "ahead_ci_high": "ahead_share_ci_high", "win": "win_rate",
+                                              "win_ci_low": "win_rate_ci_low", "win_ci_high": "win_rate_ci_high"})
