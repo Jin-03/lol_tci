@@ -512,11 +512,14 @@ def analyze(D, challenger_list):
             rows.append(r)
     sdf = pd.DataFrame(rows)
     K["sparse"] = sdf
+    # 실제 분석 시점 범위 (종료 프레임 제외로 최대 39분)
+    rng = f"{int(feat['minute'].min())}~{int(feat['minute'].max())}분"
+    K["minute_range"] = rng
     cols = [("1분 증감", SPARSE_MINUTE), ("누적", SPARSE_MINUTE), ("누적 격차", SPARSE_MINUTE),
             ("1분 증감", "all"), ("누적 격차", "all")]
     T["sparse"] = pd.DataFrame([[r["라인"], r["피처"]] + [f"{r[f'{a}|{b}']:.0f}%" for a, b in cols] for r in rows],
                                columns=["라인", "피처", f"1분 증감 ({SPARSE_MINUTE}분)", f"누적 ({SPARSE_MINUTE}분)",
-                                        f"누적 격차 ({SPARSE_MINUTE}분)", "1분 증감 (5~40분)", "누적 격차 (5~40분)"])
+                                        f"누적 격차 ({SPARSE_MINUTE}분)", f"1분 증감 ({rng})", f"누적 격차 ({rng})"])
     K["sparse_mean"] = {(a, b): sdf[f"{a}|{b}"].mean() for a, b in cols}
 
     # ---- 2.9 솔로킬·솔로데스 (정의상 관계 확인)
@@ -761,7 +764,7 @@ def findings(K):
         f.append(f"**이벤트 피처의 희소성**: 같은 {SPARSE_MINUTE}분 시점 행에서 이벤트 피처가 0인 비율은 평균적으로 "
                  f"1분 증감(샘플 코드의 '시점' 방식) {m[('1분 증감', SPARSE_MINUTE)]:.0f}%, "
                  f"누적 {m[('누적', SPARSE_MINUTE)]:.0f}%, 누적 격차 {m[('누적 격차', SPARSE_MINUTE)]:.0f}%이다. "
-                 f"5~40분 전체에서도 1분 증감 {m[('1분 증감', 'all')]:.0f}%, 누적 격차 {m[('누적 격차', 'all')]:.0f}%로, "
+                 f"{K['minute_range']} 전체에서도 1분 증감 {m[('1분 증감', 'all')]:.0f}%, 누적 격차 {m[('누적 격차', 'all')]:.0f}%로, "
                  "1분 증감 방식은 대부분의 행에 정보가 없다.")
         f.append(f"**솔로킬과 솔로데스**: 맞상대 격차로 바꾸면 나의 솔로킬은 정의상 상대의 솔로데스와 같은 사건이므로 "
                  f"soloDeaths 격차 = −soloKills 격차가 행의 {K['solo_identity'] * 100:.1f}%에서 정확히 성립하고 상관은 "
