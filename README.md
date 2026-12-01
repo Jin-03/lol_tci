@@ -54,7 +54,7 @@ TCI_{LANE}(\vec{x}, t; \theta) = \hat{y}_{LANE}(t) = \theta_0 + \sum_{j=1}^{p} \
 나아가 본 연구는 TCI를 게임 단위의 승리 기여로 확장한다. 먼저 분 단위 TCI를 한 게임에 걸쳐 평균하여 매치 기여 지수(Match Contribution Index, 이하 MCI)를 구한다. 그다음 한 팀 다섯 명의 MCI로 팀 승리를 설명하는 로지스틱 회귀를 학습한다. 이 모델을 통해 각 플레이어가 그 게임의 승리에 얼마나 기여했는지를 나타내는 승리 기여 지수(Win Contribution Index, 이하 WCI)를 정의한다. 전체 구조는 다음과 같다.
 
 ```math
-\underbrace{TCI(t)}_{\text{분 단위 라인 기여}} \xrightarrow{\text{게임 내 평균}} \underbrace{MCI}_{\text{게임 단위 기여}} \xrightarrow{\text{로지스틱 회귀}} \underbrace{WCI}_{\text{승리 기여}}
+\underbrace{TCI(t)}_{\text{분 단위 라인 기여}} \xrightarrow[\text{게임 내 평균}]{\qquad} \underbrace{MCI}_{\text{게임 단위 기여}} \xrightarrow[\text{로지스틱 회귀}]{\qquad} \underbrace{WCI}_{\text{승리 기여}}
 ```
 
 세 지수의 이름과 뜻을 정리하면 다음과 같다. 세 지수는 이름 끝의 CI(Contribution Index, 기여 지수)가 같고, 앞 글자가 측정 단위를 나타낸다.
