@@ -177,3 +177,40 @@ def challenger_comparison(pg, challengers, n_boot=1000, seed=42):
     return pd.DataFrame(rows).rename(columns={"ahead": "ahead_share", "ahead_ci_low": "ahead_share_ci_low",
                                               "ahead_ci_high": "ahead_share_ci_high", "win": "win_rate",
                                               "win_ci_low": "win_rate_ci_low", "win_ci_high": "win_rate_ci_high"})
+
+
+def challenger_by_result(pg, challengers, n_boot=1000, seed=42):
+    """승패를 고정한 비교: 팀이 이겼을 때와 졌을 때 각각, 맞대결의 챌린저 WCI 와 같은 승패의 전체 플레이어 WCI.
+
+    챌린저 팀의 승률이 50%보다 높으므로, 챌린저의 평균 WCI 가 높은 것이 '이긴 팀에 자주 있어서'인지
+    확인한다. 같은 승패 안에서도 챌린저의 WCI 가 전체 플레이어보다 높으면 WCI 는 승패와 별개로 실력을 반영한다.
+    챌린저 쪽 신뢰구간은 게임 단위 부트스트랩, 전체 플레이어 값은 기준값(점추정)이다.
+    """
+    ch = set(challengers)
+    d = pg.assign(ch=pg["puuid"].isin(ch))
+    n_ch = d.groupby(["matchId", "position"])["ch"].transform("sum")
+    c = d[(n_ch == 1) & d["ch"]].copy()                     # 맞대결 하나당 챌린저 쪽 한 행
+    rng = np.random.default_rng(seed)
+    rows = []
+    for w, name in [(1, "win"), (0, "lose")]:
+        x = c[c["win"] == w].assign(pos=lambda t: (t["WCI"] > 0).astype(float))
+        games = pd.Index(x["matchId"].unique())
+        g = games.get_indexer(x["matchId"])
+        G = len(games)
+        cnt = np.bincount(g, minlength=G).astype(float)
+        sums = {s: np.bincount(g, weights=x[s], minlength=G) for s in ("WCI", "pos")}
+        boot = {s: np.empty(n_boot) for s in sums}
+        for b in range(n_boot):
+            wt = np.bincount(rng.integers(0, G, G), minlength=G)
+            n = wt @ cnt
+            for s in sums:
+                boot[s][b] = (wt @ sums[s]) / n
+        allp = d.loc[d["win"] == w, "WCI"]
+        r = {"team_result": name, "n_matchups": len(x),
+             "challenger_WCI": x["WCI"].mean(), "challenger_positive_share": x["pos"].mean(),
+             "all_WCI": allp.mean(), "all_positive_share": float((allp > 0).mean())}
+        for s, col in [("WCI", "challenger_WCI"), ("pos", "challenger_positive_share")]:
+            lo, hi = np.percentile(boot[s], [2.5, 97.5])
+            r.update({f"{col}_ci_low": lo, f"{col}_ci_high": hi})
+        rows.append(r)
+    return pd.DataFrame(rows)

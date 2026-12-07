@@ -22,7 +22,7 @@ from tci.extract import BOTTOM_ROLES, RAW_STATS                               # 
 from tci.figures import make_figures, team_gold_accuracy                      # noqa: E402
 from tci.io import DEFAULT_DATA_DIR, build_from_dir, find_challengers         # noqa: E402
 from tci.models import drop_high_vif, metrics, oof_fit, ols_fit, ridge_robustness, sign_accuracy  # noqa: E402
-from tci.skill import challenger_comparison, player_game_table, win_contribution  # noqa: E402
+from tci.skill import challenger_by_result, challenger_comparison, player_game_table, win_contribution  # noqa: E402
 from tci.targets import evaluate_targets, make_target, select_targets, zscore_by_minute  # noqa: E402
 
 EXAMPLE_MATCH = "KR_7475078616"  # 표 4-3 승리 기여 분해 예시 게임
@@ -235,17 +235,22 @@ def main():
 
     # 4.3절: 챌린저 대 비챌린저 맞대결 (Q3의 셋째 근거)
     chall = find_challengers(args.data_dir, args.challengers)
-    chall_cmp = None
+    chall_cmp = chall_res = None
     if chall:
         chall_cmp = challenger_comparison(pg, chall, args.n_boot, C.RANDOM_STATE)
         chall_cmp.to_csv(out("challenger_comparison.csv"), index=False)
         print("[6] 챌린저 대 비챌린저 맞대결\n", chall_cmp.round(3).to_string())
         chall_cmp = chall_cmp.set_index("position").to_dict("index")
+        # 4.3절: 승패를 고정한 비교 (진 팀일 때도 챌린저의 WCI 가 높은가)
+        chall_res = challenger_by_result(pg, chall, args.n_boot, C.RANDOM_STATE)
+        chall_res.to_csv(out("challenger_by_result.csv"), index=False)
+        print("[6] 승패별 챌린저 WCI\n", chall_res.round(3).to_string())
+        chall_res = chall_res.set_index("team_result").to_dict("index")
 
     summary.update({"wci_validation": valid, "wci_beta": beta["beta"].to_dict(),
                     "wci_sign_mismatch": wci_sign, "wci_example": example,
                     "wci_mci_example": wci_mci_example, "wci_prob_table": wci_prob_table,
-                    "challenger_comparison": chall_cmp})
+                    "challenger_comparison": chall_cmp, "challenger_by_result": chall_res})
     with open(out("summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2, default=float)
     make_figures(args.out)

@@ -161,6 +161,7 @@
     "per_game_max": 35,
     "rows_per_lane": 1706014
   },
+  "team_gold_acc_20": 0.7928814946133915,
   "wci_validation": {
     "acc": 0.7957781050564555,
     "auc": 0.8758555402425028,
@@ -361,5 +362,28 @@
       "win_rate_ci_high": 0.574874263110586
     }
   },
-  "team_gold_acc_20": 0.7928814946133915
+  "challenger_by_result": {
+    "win": {
+      "n_matchups": 32398,
+      "challenger_WCI": 0.4321050491614761,
+      "challenger_positive_share": 0.7001049447496759,
+      "all_WCI": 0.2686093450119309,
+      "all_positive_share": 0.6275077728685976,
+      "challenger_WCI_ci_low": 0.4229419027273116,
+      "challenger_WCI_ci_high": 0.4416030355542281,
+      "challenger_positive_share_ci_low": 0.6946141570650947,
+      "challenger_positive_share_ci_high": 0.7051492255935509
+    },
+    "lose": {
+      "n_matchups": 25294,
+      "challenger_WCI": -0.0944240102224128,
+      "challenger_positive_share": 0.4536649007669803,
+      "all_WCI": -0.2686093450119309,
+      "all_positive_share": 0.3724922271314024,
+      "challenger_WCI_ci_low": -0.10508139670002639,
+      "challenger_WCI_ci_high": -0.08348092065712583,
+      "challenger_positive_share_ci_low": 0.44751613587159617,
+      "challenger_positive_share_ci_high": 0.4595373184664138
+    }
+  }
 }
