@@ -234,7 +234,7 @@ def main():
                        "wci": {p: float(beta.at[p, "beta"] * mci_ex / beta.at[p, "mci_sd"]) for p in beta.index}}
     wci_prob_table = {str(k): float(1 / (1 + np.exp(-k))) for k in (-2, -1, 0, 1, 2)}
 
-    # 4.3절: 챌린저 대 비챌린저 맞대결 (Q3의 셋째 근거)
+    # 4.3절: 챌린저 대 비챌린저 맞대결 (분석 질문의 셋째 근거)
     chall = find_challengers(args.data_dir, args.challengers)
     chall_cmp = chall_res = None
     if chall:
