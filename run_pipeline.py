@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src
 
 from tci import config as C                                                   # noqa: E402
 from tci.extract import BOTTOM_ROLES, RAW_STATS                               # noqa: E402
+from tci.figures import make_figures, team_gold_accuracy                      # noqa: E402
 from tci.io import DEFAULT_DATA_DIR, build_from_dir, find_challengers         # noqa: E402
 from tci.models import drop_high_vif, metrics, oof_fit, ols_fit, ridge_robustness, sign_accuracy  # noqa: E402
 from tci.skill import challenger_comparison, player_game_table, win_contribution  # noqa: E402
@@ -66,12 +67,26 @@ def main():
     ap.add_argument("--n-boot", type=int, default=1000, help="부트스트랩 반복 수")
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--figures-only", action="store_true",
+                    help="분석은 다시 하지 않고 저장된 results/ 로 README 그림만 다시 그림")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
     use_tl = args.mode == "timeline"
     t0 = time.time()
     out = lambda name: os.path.join(args.out, name)
+
+    if args.figures_only:
+        # 그림 4-2 기준선(20분 팀 골드 격차 정확도)이 summary.json 에 없으면 저장된 피처로 계산해 넣는다
+        with open(out("summary.json"), encoding="utf-8") as f:
+            summary = json.load(f)
+        if "team_gold_acc_20" not in summary and os.path.exists(out("features_timeline.csv.gz")):
+            df = pd.read_csv(out("features_timeline.csv.gz"), usecols=["matchId", "side", "minute", "win", "gold"])
+            summary["team_gold_acc_20"] = team_gold_accuracy(df, 20)
+            with open(out("summary.json"), "w", encoding="utf-8") as f:
+                json.dump(summary, f, ensure_ascii=False, indent=2, default=float)
+        make_figures(args.out)
+        return
 
     # 1. 피처 추출 -------------------------------------------------------------
     cache = out(f"features_{args.mode}.csv.gz")
@@ -105,6 +120,8 @@ def main():
                                   "per_game_mean": float(per_game.mean()), "per_game_median": float(per_game.median()),
                                   "per_game_min": int(per_game.min()), "per_game_max": int(per_game.max()),
                                   "rows_per_lane": int((df["lane"] == C.LANES[0]).sum())}
+        # 4.2절 비교 기준: 20분 팀 전체 골드 격차의 부호로 승패를 맞힌 비율 (그림 4-2 기준선)
+        summary["team_gold_acc_20"] = team_gold_accuracy(df, 20)
     tci_parts = []
     gold_rows = []
 
@@ -231,6 +248,7 @@ def main():
                     "challenger_comparison": chall_cmp})
     with open(out("summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2, default=float)
+    make_figures(args.out)
     print(f"[완료] {time.time() - t0:.1f}s → {args.out}/")
 
 
