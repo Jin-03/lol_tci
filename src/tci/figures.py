@@ -29,7 +29,10 @@ KOREAN_FONTS = ["Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "AppleG
 
 FEATURE_NAME = {"kills": "킬", "deaths": "데스", "assists": "어시스트", "cs": "CS (정글은 정글 CS)",
                 "xp": "경험치", "dmgToChamps": "챔피언 대상 피해량", "killPart": "킬 관여율",
-                "turretPlates": "포탑 방패", "towerTakedowns": "포탑 파괴 관여"}
+                "turretPlates": "포탑 방패", "towerTakedowns": "포탑 파괴 관여", "soloKills": "솔로킬",
+                "dmgTaken": "받은 피해량", "wardsPlaced": "와드 설치", "wardsKilled": "와드 제거",
+                "dragonTakedowns": "드래곤", "heraldTakedowns": "전령", "grubTakedowns": "공허 유충",
+                "baronTakedowns": "바론"}
 
 
 def _setup_style():
@@ -100,24 +103,69 @@ def fig_minute_sign(res, out):
     _save(fig, out, "fig_3_1_minute_sign.png")
 
 
-def fig_coefficients(res, out):
-    """그림 3-2: 라인별 주요 계수 (두 라인 이상에 들어간 피처 중 라인 간 차이를 보는 피처)"""
-    coef = {l: pd.read_csv(os.path.join(res, f"coefficients_{l}.csv"), index_col=0)["coef"] for l in C.LANES}
-    coef["JUNGLE"] = coef["JUNGLE"].rename({"jungleCs": "cs"})
-    feats = ["kills", "cs", "turretPlates", "towerTakedowns", "xp", "assists", "killPart", "dmgToChamps"]
-    fig, ax = plt.subplots(figsize=(7.5, 5.2))
-    h, n = 0.19, len(C.LANES)
-    y0 = np.arange(len(feats))[::-1]
-    for k, l in enumerate(C.LANES):
-        vals = [coef[l].get(f, np.nan) for f in feats]
-        ax.barh(y0 + (n / 2 - k - 0.5) * h, vals, height=h * 0.9, color=LANE_COLOR[l], label=l)
-    ax.set_yticks(y0, [FEATURE_NAME[f] for f in feats])
-    ax.axvline(0, color=AXIS, lw=1)
-    ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower right", ncol=1, fontsize=9)
-    ax.set(title="라인별 TCI 모델 계수 (빈칸: 그 라인에 없는 피처)",
-           xlabel="계수 (피처 1 표준편차당 골드 격차 표준편차)")
+def _lane_coefficients(res):
+    """라인별 TCI 계수 (절편 제외). 정글 CS 는 다른 라인의 CS 와 같은 행에 놓는다."""
+    coef = {}
+    for l in C.LANES:
+        s = pd.read_csv(os.path.join(res, f"coefficients_{l}.csv"), index_col=0)["coef"].drop("(intercept)")
+        coef[l] = s.rename({"jungleCs": "cs"})
+    return coef
+
+
+def fig_coefficients(res, out, top_n=5):
+    """그림 3-2: 라인별 계수 상위 5개 (킬은 회색, 나머지는 라인 색, 네 칸 공통 축)"""
+    coef = _lane_coefficients(res)
+    fig, axes = plt.subplots(2, 2, figsize=(8, 5.6), sharex=True)
+    y = np.arange(top_n)[::-1]
+    for ax, l in zip(axes.flat, C.LANES):
+        top = coef[l].sort_values(ascending=False).head(top_n)
+        colors = [MUTED if f == "kills" else LANE_COLOR[l] for f in top.index]
+        ax.barh(y, top.values, color=colors, height=0.65)
+        for yy, v in zip(y, top.values):
+            ax.text(v + 0.01, yy, f"{v:.2f}", va="center", fontsize=9, color=INK2)
+        ax.set_yticks(y, ["정글 CS" if (f == "cs" and l == "JUNGLE") else
+                          ("CS" if f == "cs" else FEATURE_NAME[f]) for f in top.index])
+        ax.set_xlim(0, 0.75)
+        ax.grid(axis="y", visible=False)
+        ax.set_title(l, color=LANE_COLOR[l])
+    for ax in axes[1]:
+        ax.set_xlabel("계수 (피처 1 표준편차당 골드 격차 표준편차)")
+    fig.suptitle(f"라인별 TCI 모델 계수 상위 {top_n}개", x=0.02, ha="left", fontweight="bold", fontsize=13)
+    fig.tight_layout()
     _save(fig, out, "fig_3_2_coefficients.png")
+
+
+def fig_coefficient_heatmap(res, out):
+    """그림 3-3: 라인별 TCI 모델 계수 전체 (피처 x 라인, 빈칸은 그 라인에 없는 피처)"""
+    from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+    coef = _lane_coefficients(res)
+    order = ["kills", "cs", "xp", "assists", "turretPlates", "towerTakedowns", "killPart", "dmgToChamps",
+             "deaths", "soloKills", "dmgTaken", "wardsKilled", "wardsPlaced", "heraldTakedowns",
+             "grubTakedowns", "dragonTakedowns", "baronTakedowns"]
+    M = np.array([[coef[l].get(f, np.nan) for l in C.LANES] for f in order])
+    cmap = LinearSegmentedColormap.from_list("coef", [RED, SURF, BLUE])
+    cmap.set_bad("#efeee9")
+    fig, ax = plt.subplots(figsize=(6, 7.2))
+    ax.imshow(np.ma.masked_invalid(M), cmap=cmap, norm=TwoSlopeNorm(0, -0.7, 0.7), aspect="auto")
+    for i in range(len(order)):
+        for j in range(len(C.LANES)):
+            v = M[i, j]
+            if np.isnan(v):
+                txt, color = "—", MUTED
+            else:
+                r = round(v, 2)
+                txt = "0.00" if r == 0 else f"{r:+.2f}".replace("-", "−")
+                color = "white" if abs(v) > 0.4 else INK2
+            ax.text(j, i, txt, ha="center", va="center", fontsize=9, color=color)
+    ax.set_xticks(range(len(C.LANES)), C.LANES)
+    ax.xaxis.tick_top()
+    ax.set_yticks(range(len(order)), [FEATURE_NAME[f] for f in order])
+    ax.grid(False)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.tick_params(length=0)
+    ax.set_title("라인별 TCI 모델 계수 전체 (— : 그 라인에 없는 피처)", pad=28)
+    _save(fig, out, "fig_3_3_coefficient_heatmap.png")
 
 
 def fig_wci_beta(res, out):
@@ -232,7 +280,7 @@ def fig_challenger(res, out):
 
 
 def make_figures(res):
-    """results/ 의 결과 파일로 README 그림 7개를 results/figures/ 에 저장한다."""
+    """results/ 의 결과 파일로 README 그림 8개를 results/figures/ 에 저장한다."""
     out = os.path.join(res, "figures")
     os.makedirs(out, exist_ok=True)
     _setup_style()
@@ -240,6 +288,7 @@ def make_figures(res):
         summary = json.load(f)
     fig_minute_sign(res, out)
     fig_coefficients(res, out)
+    fig_coefficient_heatmap(res, out)
     fig_wci_beta(res, out)
     fig_accuracy(summary, out)
     fig_example(summary, out)
