@@ -302,8 +302,35 @@ def fig_challenger(res, out):
     _save(fig, out, "fig_4_6_challenger.png")
 
 
+def fig_challenger_by_result(res, out):
+    """그림 4-7: 승패를 고정했을 때 맞대결 챌린저의 평균 WCI와 같은 승패의 플레이어 전체 평균"""
+    p = os.path.join(res, "challenger_by_result.csv")
+    if not os.path.exists(p):
+        return
+    c = pd.read_csv(p).set_index("team_result").loc[["lose", "win"]]
+    fig, ax = plt.subplots(figsize=(7.5, 2.6))
+    y = np.array([1, 0])
+    ax.hlines(y, c["all_WCI"], c["challenger_WCI"], color=GRID, lw=6, zorder=1)
+    ax.scatter(c["all_WCI"], y, s=70, color=MUTED, zorder=3, label="같은 승패의 플레이어 전체")
+    ax.hlines(y, c["challenger_WCI_ci_low"], c["challenger_WCI_ci_high"], color=BLUE, lw=3, zorder=2)
+    ax.scatter(c["challenger_WCI"], y, s=80, color=BLUE, edgecolor=SURF, linewidth=1.5, zorder=4,
+               label="맞대결의 챌린저")
+    for yi, (_, r) in zip(y, c.iterrows()):
+        ax.text(r["all_WCI"], yi + 0.22, f"{r['all_WCI']:+.2f}", ha="center", fontsize=9, color=MUTED)
+        ax.text(r["challenger_WCI"], yi + 0.22, f"{r['challenger_WCI']:+.2f}", ha="center", fontsize=9,
+                color=BLUE, weight="bold")
+    ax.axvline(0, color=INK2, lw=1)
+    ax.set_yticks(y, ["팀이 졌을 때", "팀이 이겼을 때"])
+    ax.set_ylim(-0.6, 1.6)
+    ax.set_xlim(-0.4, 0.55)
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower right", fontsize=8.5, ncol=2, bbox_to_anchor=(1, -0.02))
+    ax.set(title="승패를 고정했을 때 챌린저의 평균 WCI (선: 95% 신뢰구간)", xlabel="평균 WCI")
+    _save(fig, out, "fig_4_7_challenger_by_result.png")
+
+
 def make_figures(res):
-    """results/ 의 결과 파일로 README 그림 9개를 results/figures/ 에 저장한다."""
+    """results/ 의 결과 파일로 README 그림 10개를 results/figures/ 에 저장한다."""
     out = os.path.join(res, "figures")
     os.makedirs(out, exist_ok=True)
     _setup_style()
@@ -318,4 +345,5 @@ def make_figures(res):
     fig_example(summary, out)
     fig_wci_by_result(res, summary, out)
     fig_challenger(res, out)
+    fig_challenger_by_result(res, out)
     print(f"[그림] {out}/ 에 저장")
