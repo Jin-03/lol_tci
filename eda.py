@@ -55,7 +55,7 @@ EVENT_FEATS = ["kills", "deaths", "assists", "soloKills", "wardsPlaced", "wardsK
 SPARSE_MINUTE = 15       # 희소성·상관 비교 시점
 
 # ---------------------------------------------------------------- 스타일 (라이트 배경)
-INK, INK2, MUTED, GRID, AXIS, SURF = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7", "#fcfcfb"
+INK, INK2, MUTED, GRID, AXIS, SURF = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7", "#ffffff"
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]
 LANE_COLOR = dict(zip(C.LANES, SERIES))
 POS_ORDER = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
