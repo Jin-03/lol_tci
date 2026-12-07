@@ -208,6 +208,7 @@ def main():
     beta.to_csv(out("wci_position_coefficients.csv"))
     pd.DataFrame(valid.pop("mci_corr")).to_csv(out("mci_correlation.csv"))
     pd.DataFrame(valid.pop("beta_differences")).to_csv(out("wci_beta_differences.csv"), index=False)
+    valid.pop("oof").to_csv(out("wci_oof_predictions.csv.gz"), index=False, compression="gzip")
     print("[5] WCI 로지스틱 계수\n", beta.round(3).to_string(), "\n    검증:", valid)
 
     # 4.2절 본문 수치: 승패와 WCI 부호가 엇갈리는 비율, 표 4-3 예시 게임

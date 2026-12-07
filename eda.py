@@ -651,8 +651,10 @@ def fig_gap_win(K, out):
         items.append((s.index[-1], s.values[-1] * 100, l, LANE_COLOR[l]))
     ax.axhline(50, color=AXIS, lw=1)
     ax.set_ylim(45, 100)
+    ax.axvline(20, color=MUTED, lw=1.2, ls=":")   # 본문에서 쓰는 시점 (모든 게임이 진행 중인 마지막 분)
+    ax.text(20.3, 97, "20분", fontsize=9, color=MUTED, va="top")
     direct_labels(ax, items, min_gap=3.5)
-    ax.set(title="골드 격차의 부호로 승패를 맞힌 비율", xlabel="경과 시간 (분)", ylabel="정확도 (%)")
+    ax.set(title="골드 우위의 승패 예측 정확도", xlabel="경과 시간 (분)", ylabel="정확도 (%)")
     ax.set_xlim(C.MIN_MINUTE, tmax + 4)
     save(fig, out, "fig_05_gap_win.png")
 

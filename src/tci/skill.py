@@ -87,12 +87,17 @@ def win_contribution(pg, n_splits=5, seed=42, n_boot=1000):
     valid = {"acc": acc, "auc": auc,
              "logloss": float(-np.mean(y * np.log(np.clip(p_oof, 1e-9, 1)) + (1 - y) * np.log(np.clip(1 - p_oof, 1e-9, 1)))),
              "n_team_games": int(len(y)), "C": C_best}
-    _, a, u = cv_eval(X.sum(axis=1, keepdims=True))
+    p_sum, a, u = cv_eval(X.sum(axis=1, keepdims=True))
     valid["equal_sum"] = {"acc": a, "auc": u}
     valid["single"] = {}
+    # 그림 4-3 (ROC 곡선)용: 학습에 쓰지 않은 게임의 예측 승리 확률
+    oof = team[["matchId", "side", "win"]].copy()
+    oof["five"], oof["equal_sum"] = p_oof, p_sum
     for j, pos in enumerate(POSITIONS):
-        _, a, u = cv_eval(X[:, [j]])
+        p_j, a, u = cv_eval(X[:, [j]])
         valid["single"][pos] = {"acc": a, "auc": u}
+        oof[pos] = p_j
+    valid["oof"] = oof
 
     # 서포터 계수 해석용: 포지션 간 MCI 상관, SPT 혼자 / ADC 를 뺀 모델에서의 SPT 계수
     valid["mci_corr"] = pd.DataFrame(Xs, columns=POSITIONS).corr().to_dict()

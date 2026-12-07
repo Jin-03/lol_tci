@@ -211,8 +211,31 @@ def fig_accuracy(summary, out):
     _save(fig, out, "fig_4_2_accuracy.png")
 
 
+def fig_roc(res, summary, out):
+    """그림 4-3: 팀 승패 예측의 ROC 곡선 (다섯 명의 MCI와 한 명의 MCI, 학습에 쓰지 않은 게임 기준)"""
+    from sklearn.metrics import roc_curve
+    p = os.path.join(res, "wci_oof_predictions.csv.gz")
+    if not os.path.exists(p):
+        return
+    oof = pd.read_csv(p)
+    v = summary["wci_validation"]
+    fig, ax = plt.subplots(figsize=(5.6, 5.2))
+    ax.plot([0, 1], [0, 1], color=AXIS, ls="--", lw=1)
+    ax.text(0.62, 0.55, "찍기 (AUC 0.5)", color=MUTED, fontsize=9, rotation=42)
+    for pos in POSITIONS:
+        fpr, tpr, _ = roc_curve(oof["win"], oof[pos])
+        ax.plot(fpr, tpr, color=POS_COLOR[pos], lw=1.3, alpha=0.8,
+                label=f"{pos} 한 명 ({v['single'][pos]['auc']:.2f})")
+    fpr, tpr, _ = roc_curve(oof["win"], oof["five"])
+    ax.plot(fpr, tpr, color=INK, lw=2.6, label=f"다섯 명의 MCI ({v['auc']:.3f})")
+    ax.set(xlim=(0, 1), ylim=(0, 1.01), title="팀 승패 예측의 ROC 곡선 (괄호: AUC)",
+           xlabel="진 팀을 이긴다고 잘못 예측한 비율", ylabel="이긴 팀을 이긴다고 맞게 예측한 비율")
+    ax.legend(loc="lower right", fontsize=8.5)
+    _save(fig, out, "fig_4_3_roc.png")
+
+
 def fig_example(summary, out):
-    """그림 4-3: 예시 게임의 WCI 분해"""
+    """그림 4-4: 예시 게임의 WCI 분해"""
     ex = summary.get("wci_example")
     if not ex:
         return
@@ -231,33 +254,33 @@ def fig_example(summary, out):
     ax.grid(axis="y", visible=False)
     ax.set(title=f"한 게임의 WCI 분해 (WCI 합 {ex['wci_sum']:+.2f}, 승리 확률 {ex['p_win'] * 100:.1f}%)",
            xlabel="WCI (양수: 팀의 승리 확률을 높임, 음수: 낮춤)")
-    _save(fig, out, "fig_4_3_example.png")
+    _save(fig, out, "fig_4_4_example.png")
 
 
 def fig_wci_by_result(res, summary, out):
-    """그림 4-4: 이긴 팀과 진 팀 플레이어의 WCI 분포"""
+    """그림 4-5: 이긴 팀 플레이어의 WCI 분포 (진 팀은 맞상대의 부호가 반대라 좌우를 뒤집은 분포와 같다)"""
     pg = pd.read_csv(os.path.join(res, "player_game_contribution.csv"), usecols=["WCI", "win"])
-    bins = np.linspace(-4, 4, 81)
+    bins = np.linspace(-4, 4, 81)                     # 0 이 구간 경계가 되도록 0.1 간격
+    x = pg.loc[pg["win"] == 1, "WCI"].clip(bins[0], bins[-1])
+    dens, _ = np.histogram(x, bins=bins, density=True)
+    neg = bins[:-1] < 0
     fig, ax = plt.subplots(figsize=(7.5, 3.6))
-    for w, color, name in [(1, BLUE, "이긴 팀"), (0, RED, "진 팀")]:
-        x = pg.loc[pg["win"] == w, "WCI"].clip(bins[0], bins[-1])
-        dens, _ = np.histogram(x, bins=bins, density=True)
-        ax.stairs(dens, bins, fill=True, color=color, alpha=0.18)
-        ax.stairs(dens, bins, color=color, lw=1.8, label=name)
+    ax.bar(bins[:-1][neg], dens[neg], width=np.diff(bins)[neg], align="edge", color=RED, alpha=0.35)
+    ax.bar(bins[:-1][~neg], dens[~neg], width=np.diff(bins)[~neg], align="edge", color=BLUE, alpha=0.25)
+    ax.stairs(dens, bins, color=INK2, lw=1.4)
     ax.axvline(0, color=INK2, lw=1)
     s = summary["wci_sign_mismatch"]
     top = ax.get_ylim()[1]
-    ax.text(-1.4, top * 0.6, f"이긴 팀인데 WCI가 음수\n{s['win_negative_share'] * 100:.1f}%", ha="right", va="center",
-            fontsize=9, color=INK2)
-    ax.text(1.4, top * 0.6, f"진 팀인데 WCI가 양수\n{s['lose_positive_share'] * 100:.1f}%", ha="left", va="center",
-            fontsize=9, color=INK2)
-    ax.legend(loc="upper right", fontsize=9)
-    ax.set(title="이긴 팀과 진 팀 플레이어의 WCI 분포", xlabel="WCI", ylabel="밀도")
-    _save(fig, out, "fig_4_4_wci_by_result.png")
+    ax.text(-1.4, top * 0.6, f"WCI가 음수\n(팀은 이겼지만 맞상대에게 밀림)\n{s['win_negative_share'] * 100:.1f}%",
+            ha="right", va="center", fontsize=9, color=RED)
+    ax.text(1.4, top * 0.6, f"WCI가 양수\n{(1 - s['win_negative_share']) * 100:.1f}%", ha="left", va="center",
+            fontsize=9, color=BLUE)
+    ax.set(title="이긴 팀 플레이어의 WCI 분포", xlabel="WCI", ylabel="밀도")
+    _save(fig, out, "fig_4_5_wci_by_result.png")
 
 
 def fig_challenger(res, out):
-    """그림 4-5: 챌린저 대 비챌린저 맞대결에서 챌린저의 평균 WCI"""
+    """그림 4-6: 챌린저 대 비챌린저 맞대결에서 챌린저의 평균 WCI"""
     p = os.path.join(res, "challenger_comparison.csv")
     if not os.path.exists(p):
         return
@@ -276,11 +299,11 @@ def fig_challenger(res, out):
     ax.grid(axis="y", visible=False)
     ax.set(title="맞대결에서 챌린저의 평균 WCI (점: 평균, 선: 95% 신뢰구간)",
            xlabel="평균 WCI (0보다 크면 챌린저가 맞상대보다 승리에 더 기여)")
-    _save(fig, out, "fig_4_5_challenger.png")
+    _save(fig, out, "fig_4_6_challenger.png")
 
 
 def make_figures(res):
-    """results/ 의 결과 파일로 README 그림 8개를 results/figures/ 에 저장한다."""
+    """results/ 의 결과 파일로 README 그림 9개를 results/figures/ 에 저장한다."""
     out = os.path.join(res, "figures")
     os.makedirs(out, exist_ok=True)
     _setup_style()
@@ -291,6 +314,7 @@ def make_figures(res):
     fig_coefficient_heatmap(res, out)
     fig_wci_beta(res, out)
     fig_accuracy(summary, out)
+    fig_roc(res, summary, out)
     fig_example(summary, out)
     fig_wci_by_result(res, summary, out)
     fig_challenger(res, out)
